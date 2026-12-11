@@ -15,12 +15,16 @@ The goal of AppTrack is to make the job search process easier to manage by keepi
 - Enter company information, application links, locations, and deadlines.
 - Track application statuses, including Saved, Incomplete, Applied, Interviewing, and Accepted.
 - View all applications through a dashboard.
+- Navigate between the dashboard and a searchable, filterable My Applications page.
 - View application status labels and summary counts.
 - View upcoming application deadlines.
-- Update application statuses directly from the dashboard.
+- Update application statuses from the dashboard or My Applications page.
+- Edit application information and delete applications with confirmation.
+- Open a compact calendar to navigate months, select dates, and view linked application deadlines.
+- Assign each application a consistent color, customize it while editing, and see it across the dashboard and calendar.
+- View and edit application details from the dashboard, reminders, or calendar.
 
 ### Planned Features
-- Edit existing job and internship applications.
 - Add and track job requirements.
 - Add application notes.
 - Set follow-up dates.
@@ -104,7 +108,12 @@ Users can:
 - Add a new job or internship application using the Add Application form.
 - Enter the job title, company name, application URL, location, deadline, and application status.
 - Update an application's status directly from the dashboard.
+- Open My Applications from the sidebar, the dashboard's View all link, or See applications.
+- Search applications by job title or company and filter by status.
+- View, edit, or delete an application from My Applications.
 - View application status counts and upcoming deadlines.
+- Open the calendar icon in the "Coming up" panel to browse months and view applications due on a selected date.
+- Select an application from the calendar, dashboard, or reminder list to view or edit its details and color.
 
 Application information is currently stored in the application's state and will reset when the page is refreshed. Database storage is planned for a future development stage.
 

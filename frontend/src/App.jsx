@@ -6,7 +6,7 @@ const initialApplications = [
     id: 'sample-notion',
     company: 'Notion',
     initials: 'N',
-    color: 'violet',
+    color: '#8b5cf6',
     role: 'Product Designer',
     location: 'San Francisco, CA',
     status: 'Interviewing',
@@ -16,7 +16,7 @@ const initialApplications = [
     id: 'sample-stripe',
     company: 'Stripe',
     initials: 'S',
-    color: 'blue',
+    color: '#5277e8',
     role: 'Software Engineer',
     location: 'Remote',
     status: 'Applied',
@@ -26,7 +26,7 @@ const initialApplications = [
     id: 'sample-figma',
     company: 'Figma',
     initials: 'F',
-    color: 'orange',
+    color: '#e8793f',
     role: 'UX Design Intern',
     location: 'New York, NY',
     status: 'Saved',
@@ -36,7 +36,7 @@ const initialApplications = [
     id: 'sample-atlassian',
     company: 'Atlassian',
     initials: 'A',
-    color: 'cyan',
+    color: '#21a0a0',
     role: 'Associate Product Manager',
     location: 'Austin, TX',
     status: 'Incomplete',
@@ -46,12 +46,23 @@ const initialApplications = [
     id: 'sample-linear',
     company: 'Linear',
     initials: 'L',
-    color: 'dark',
+    color: '#4b5563',
     role: 'Frontend Developer',
     location: 'Remote',
     status: 'Applied',
     deadline: '2026-12-12',
   },
+]
+
+const applicationColorPalette = [
+  '#5277e8',
+  '#e8793f',
+  '#8b5cf6',
+  '#21a0a0',
+  '#d9576d',
+  '#4b5563',
+  '#56a36c',
+  '#d19a32',
 ]
 
 const statusClassNames = {
@@ -97,12 +108,227 @@ function formatDeadline(deadline) {
   }).format(new Date(`${deadline}T12:00:00`))
 }
 
+function getDateKey(date) {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+function ApplicationsPage({
+  applications,
+  onAddApplication,
+  onOpenApplication,
+  onUpdateStatus,
+  onDeleteApplication,
+}) {
+  const [searchText, setSearchText] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All statuses')
+  const normalizedSearch = searchText.trim().toLocaleLowerCase()
+  const filteredApplications = applications.filter((application) => {
+    const matchesSearch =
+      !normalizedSearch ||
+      application.role.toLocaleLowerCase().includes(normalizedSearch) ||
+      application.company.toLocaleLowerCase().includes(normalizedSearch)
+    const matchesStatus =
+      statusFilter === 'All statuses' || application.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
+
+  function clearFilters() {
+    setSearchText('')
+    setStatusFilter('All statuses')
+  }
+
+  return (
+    <div className="dashboard-content applications-page">
+      <section className="welcome-section applications-page-heading" aria-labelledby="my-applications-title">
+        <div>
+          <p className="eyebrow">YOUR OPPORTUNITIES</p>
+          <h1 id="my-applications-title">My Applications</h1>
+          <p className="welcome-copy">
+            Keep track of all your job and internship applications in one place.
+          </p>
+        </div>
+        <button
+          className="primary-button"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={onAddApplication}
+        >
+          <span aria-hidden="true">+</span>
+          Add application
+        </button>
+      </section>
+
+      {applications.length === 0 ? (
+        <section className="empty-applications" aria-live="polite">
+          <h2>No applications yet</h2>
+          <p>
+            You haven&apos;t added any applications yet. Start tracking your
+            opportunities by adding your first application.
+          </p>
+          <button className="primary-button" type="button" onClick={onAddApplication}>
+            <span aria-hidden="true">+</span>
+            Add application
+          </button>
+        </section>
+      ) : (
+        <>
+          <div className="application-filters" role="search">
+            <label className="application-search">
+              <span className="visually-hidden">Search by job title or company</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.3" />
+                <path d="m15.4 15.4 4.1 4.1" />
+              </svg>
+              <input
+                type="search"
+                placeholder="Search title or company"
+                value={searchText}
+                onChange={(event) => setSearchText(event.target.value)}
+              />
+            </label>
+            <label className="application-status-filter">
+              <span>Status</span>
+              <select
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value)}
+              >
+                <option>All statuses</option>
+                {applicationStatuses.map((status) => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+            </label>
+            <span className="application-result-count" aria-live="polite">
+              {filteredApplications.length} of {applications.length} applications
+            </span>
+          </div>
+
+          {filteredApplications.length > 0 ? (
+            <section className="applications-page-panel" aria-label="All applications">
+              <div className="applications-page-table-wrap">
+                <div
+                  className="applications-page-table"
+                  role="table"
+                  aria-label="All saved applications"
+                >
+                  <div className="applications-page-row applications-page-header" role="row">
+                    <span role="columnheader">POSITION</span>
+                    <span role="columnheader">STATUS</span>
+                    <span role="columnheader">LOCATION</span>
+                    <span role="columnheader">DEADLINE</span>
+                    <span role="columnheader">COLOR</span>
+                    <span role="columnheader">ACTIONS</span>
+                  </div>
+                  {filteredApplications.map((application) => (
+                    <div className="applications-page-row" role="row" key={application.id}>
+                      <div className="position-cell" role="cell">
+                        <span
+                          className="company-logo"
+                          style={{ '--application-color': application.color }}
+                          aria-hidden="true"
+                        >
+                          {application.initials}
+                        </span>
+                        <span className="position-copy">
+                          <button
+                            className="application-title-button"
+                            type="button"
+                            onClick={() => onOpenApplication(application)}
+                          >
+                            {application.role}
+                          </button>
+                          <span>{application.company}</span>
+                        </span>
+                      </div>
+                      <div role="cell">
+                        <label className={`status-control ${statusClassNames[application.status]}`}>
+                          <span className="status-dot" aria-hidden="true" />
+                          <select
+                            className="status-select"
+                            aria-label={`Update status for ${application.role} at ${application.company}`}
+                            value={application.status}
+                            onChange={(event) =>
+                              onUpdateStatus(application.id, event.target.value)
+                            }
+                          >
+                            {applicationStatuses.map((status) => (
+                              <option key={status} value={status}>{status}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+                      <span className="application-page-location" role="cell">
+                        {application.location || '—'}
+                      </span>
+                      <span className="deadline-cell" role="cell">
+                        {application.deadline ? formatDeadline(application.deadline) : 'No deadline'}
+                      </span>
+                      <span className="application-page-color" role="cell">
+                        <span
+                          className="application-color-swatch"
+                          style={{ backgroundColor: application.color }}
+                          aria-hidden="true"
+                        />
+                        <span className="visually-hidden">Application color {application.color}</span>
+                      </span>
+                      <div className="application-page-actions" role="cell">
+                        <button
+                          className="application-action-button"
+                          type="button"
+                          onClick={() => onOpenApplication(application)}
+                        >
+                          Details
+                        </button>
+                        <button
+                          className="application-action-button application-delete-button"
+                          type="button"
+                          aria-label={`Delete ${application.role} at ${application.company}`}
+                          onClick={() => onDeleteApplication(application)}
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : (
+            <section className="empty-applications filtered-empty" aria-live="polite">
+              <h2>No matching applications</h2>
+              <p>Try another title, company, or status filter.</p>
+              <button className="secondary-button" type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 function App() {
   const [applications, setApplications] = useState(initialApplications)
+  const [activePage, setActivePage] = useState('dashboard')
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [formValues, setFormValues] = useState({ ...initialFormValues })
   const [formErrors, setFormErrors] = useState({})
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const [viewedMonth, setViewedMonth] = useState(() => {
+    const today = new Date()
+    return new Date(today.getFullYear(), today.getMonth(), 1)
+  })
+  const [selectedDate, setSelectedDate] = useState(() => getDateKey(new Date()))
+  const [selectedApplicationId, setSelectedApplicationId] = useState(null)
+  const [isEditingApplication, setIsEditingApplication] = useState(false)
+  const [editValues, setEditValues] = useState(null)
+  const [editError, setEditError] = useState('')
   const dialogRef = useRef(null)
+  const detailsDialogRef = useRef(null)
   const jobTitleRef = useRef(null)
   const companyRef = useRef(null)
   const urlRef = useRef(null)
@@ -119,6 +345,32 @@ function App() {
   const upcomingDeadlines = applications
     .filter((application) => application.deadline)
     .sort((first, second) => first.deadline.localeCompare(second.deadline))
+  const todayKey = getDateKey(new Date())
+  const selectedApplication = applications.find(
+    (application) => application.id === selectedApplicationId,
+  )
+  const calendarStart = new Date(
+    viewedMonth.getFullYear(),
+    viewedMonth.getMonth(),
+    1 - new Date(viewedMonth.getFullYear(), viewedMonth.getMonth(), 1).getDay(),
+  )
+  const calendarDates = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(calendarStart)
+    date.setDate(calendarStart.getDate() + index)
+    return date
+  })
+  const selectedDateApplications = applications.filter(
+    (application) => application.deadline === selectedDate,
+  )
+  const viewedMonthLabel = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    year: 'numeric',
+  }).format(viewedMonth)
+  const selectedDateLabel = new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(`${selectedDate}T12:00:00`))
 
   function openForm() {
     setFormValues({ ...initialFormValues })
@@ -142,20 +394,115 @@ function App() {
     )
   }
 
+  function navigateToPage(page) {
+    setActivePage(page)
+    setIsCalendarOpen(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function deleteApplication(application) {
+    const confirmed = window.confirm(
+      `Delete "${application.role}" at ${application.company}? This cannot be undone.`,
+    )
+    if (!confirmed) return
+
+    setApplications((currentApplications) =>
+      currentApplications.filter((currentApplication) => currentApplication.id !== application.id),
+    )
+    if (selectedApplicationId === application.id) closeApplicationDetails()
+  }
+
+  function openApplicationDetails(application) {
+    setSelectedApplicationId(application.id)
+    setIsEditingApplication(false)
+    setEditValues({ ...application })
+    setEditError('')
+  }
+
+  function closeApplicationDetails() {
+    setSelectedApplicationId(null)
+    setIsEditingApplication(false)
+    setEditValues(null)
+    setEditError('')
+  }
+
+  function handleEditFieldChange(event) {
+    const { name, value } = event.target
+    setEditValues((currentValues) => ({ ...currentValues, [name]: value }))
+    setEditError('')
+  }
+
+  function handleEditSubmit(event) {
+    event.preventDefault()
+    if (!selectedApplication || !editValues) return
+
+    const cleanedValues = {
+      ...editValues,
+      role: editValues.role.trim(),
+      company: editValues.company.trim(),
+      url: (editValues.url || '').trim(),
+      location: (editValues.location || '').trim(),
+    }
+
+    if (!cleanedValues.role) {
+      setEditError('Enter a job title.')
+      return
+    }
+    if (!cleanedValues.company) {
+      setEditError('Enter a company name.')
+      return
+    }
+
+    if (cleanedValues.url) {
+      try {
+        const postingUrl = new URL(cleanedValues.url)
+        if (!['http:', 'https:'].includes(postingUrl.protocol)) {
+          setEditError('Enter a valid web address starting with http:// or https://.')
+          return
+        }
+      } catch {
+        setEditError('Enter a valid web address starting with http:// or https://.')
+        return
+      }
+    }
+
+    setApplications((currentApplications) =>
+      currentApplications.map((application) =>
+        application.id === selectedApplication.id
+          ? {
+              ...application,
+              ...cleanedValues,
+              initials: getCompanyInitials(cleanedValues.company),
+            }
+          : application,
+      ),
+    )
+    closeApplicationDetails()
+  }
+
   useEffect(() => {
-    if (!isFormOpen) return undefined
+    if (!isFormOpen && !selectedApplicationId) return undefined
 
     const previousFocus = document.activeElement
-    const dialog = dialogRef.current
-    const firstInput = dialog?.querySelector('#job-title')
+    const dialog = isFormOpen ? dialogRef.current : detailsDialogRef.current
+    const firstInput = isFormOpen
+      ? dialog?.querySelector('#job-title')
+      : dialog?.querySelector('button:not([disabled]), input:not([disabled])')
     firstInput?.focus()
 
     function handleDialogKeyDown(event) {
       if (event.key === 'Escape') {
         event.preventDefault()
-        setIsFormOpen(false)
-        setFormValues({ ...initialFormValues })
-        setFormErrors({})
+        if (isFormOpen) {
+          setIsFormOpen(false)
+          setFormValues({ ...initialFormValues })
+          setFormErrors({})
+        } else {
+          setSelectedApplicationId(null)
+          setIsEditingApplication(false)
+          setEditValues(null)
+          setEditError('')
+        }
         return
       }
 
@@ -181,7 +528,7 @@ function App() {
       window.removeEventListener('keydown', handleDialogKeyDown)
       previousFocus?.focus()
     }
-  }, [isFormOpen])
+  }, [isFormOpen, selectedApplicationId])
 
   function handleFieldChange(event) {
     const { name, value } = event.target
@@ -232,7 +579,9 @@ function App() {
         : `application-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       company: cleanedValues.company,
       initials: getCompanyInitials(cleanedValues.company),
-      color: 'blue',
+      color: applicationColorPalette[
+        Math.floor(Math.random() * applicationColorPalette.length)
+      ],
       role: cleanedValues.role,
       location: cleanedValues.location,
       status: cleanedValues.status,
@@ -247,10 +596,24 @@ function App() {
     closeForm()
   }
 
+  function changeViewedMonth(amount) {
+    setViewedMonth((currentMonth) =>
+      new Date(currentMonth.getFullYear(), currentMonth.getMonth() + amount, 1),
+    )
+  }
+
   return (
     <div className="app-shell" id="dashboard">
       <aside className="sidebar">
-        <a className="brand" href="#dashboard" aria-label="AppTrack home">
+        <a
+          className="brand"
+          href="#dashboard"
+          aria-label="AppTrack home"
+          onClick={(event) => {
+            event.preventDefault()
+            navigateToPage('dashboard')
+          }}
+        >
           <span className="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 32 32" fill="none">
               <path
@@ -264,7 +627,15 @@ function App() {
 
         <div className="sidebar-label">WORKSPACE</div>
         <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-link active" href="#dashboard" aria-current="page">
+          <a
+            className={`nav-link ${activePage === 'dashboard' ? 'active' : ''}`}
+            href="#dashboard"
+            aria-current={activePage === 'dashboard' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              navigateToPage('dashboard')
+            }}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
               <rect x="13.5" y="3.5" width="7" height="4" rx="1.5" />
@@ -273,7 +644,15 @@ function App() {
             </svg>
             <span>Dashboard</span>
           </a>
-          <a className="nav-link" href="#applications">
+          <a
+            className={`nav-link ${activePage === 'applications' ? 'active' : ''}`}
+            href="#my-applications"
+            aria-current={activePage === 'applications' ? 'page' : undefined}
+            onClick={(event) => {
+              event.preventDefault()
+              navigateToPage('applications')
+            }}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="4" y="5" width="16" height="15" rx="2" />
               <path d="M8 3.5v3M16 3.5v3M4 9.5h16M8 13h3M8 16.5h6" />
@@ -304,10 +683,16 @@ function App() {
           <div className="breadcrumb">
             <span>Workspace</span>
             <span className="breadcrumb-divider">/</span>
-            <strong>Dashboard</strong>
+            <strong>{activePage === 'dashboard' ? 'Dashboard' : 'My Applications'}</strong>
           </div>
           <div className="topbar-actions">
-            <span className="today-label">Saturday, November 21</span>
+            <span className="today-label">
+              {new Intl.DateTimeFormat('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+              }).format(new Date())}
+            </span>
             <button className="icon-button notification-button" type="button" aria-label="Notifications">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
@@ -317,6 +702,7 @@ function App() {
           </div>
         </header>
 
+        {activePage === 'dashboard' ? (
         <div className="dashboard-content">
           <section className="welcome-section" aria-labelledby="welcome-title">
             <div>
@@ -385,7 +771,14 @@ function App() {
                   <h2 id="applications-title">My applications</h2>
                   <p>Your opportunities at a glance</p>
                 </div>
-                <a className="text-link" href="#applications">
+                <a
+                  className="text-link"
+                  href="#my-applications"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    navigateToPage('applications')
+                  }}
+                >
                   View all <span aria-hidden="true">→</span>
                 </a>
               </div>
@@ -400,11 +793,21 @@ function App() {
                 {applications.map((application) => (
                   <div className="application-row" role="row" key={application.id}>
                     <div className="position-cell" role="cell">
-                      <span className={`company-logo logo-${application.color}`} aria-hidden="true">
+                      <span
+                        className="company-logo"
+                        style={{ '--application-color': application.color }}
+                        aria-hidden="true"
+                      >
                         {application.initials}
                       </span>
                       <span className="position-copy">
-                        <strong>{application.role}</strong>
+                        <button
+                          className="application-title-button"
+                          type="button"
+                          onClick={() => openApplicationDetails(application)}
+                        >
+                          {application.role}
+                        </button>
                         <span>
                           {application.company}
                           {application.location && (
@@ -436,7 +839,14 @@ function App() {
                     <span className="deadline-cell" role="cell">
                       {application.deadline ? formatDeadline(application.deadline) : 'No deadline'}
                     </span>
-                    <button className="row-menu" type="button" aria-label={`More options for ${application.role}`}>···</button>
+                    <button
+                      className="row-menu"
+                      type="button"
+                      aria-label={`View details for ${application.role} at ${application.company}`}
+                      onClick={() => openApplicationDetails(application)}
+                    >
+                      ···
+                    </button>
                   </div>
                 ))}
               </div>
@@ -449,15 +859,135 @@ function App() {
                     <h2 id="deadlines-title">Coming up</h2>
                     <p>Keep an eye on these</p>
                   </div>
-                  <span className="calendar-mark" aria-hidden="true">
+                  <button
+                    className="calendar-mark"
+                    type="button"
+                    aria-label={isCalendarOpen ? 'Close calendar' : 'Open calendar'}
+                    aria-expanded={isCalendarOpen}
+                    aria-controls="calendar-panel"
+                    onClick={() => setIsCalendarOpen((isOpen) => !isOpen)}
+                  >
                     <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2" /><path d="M8 3.5v3M16 3.5v3M4 9.5h16" /></svg>
-                  </span>
+                  </button>
                 </div>
+                {isCalendarOpen && (
+                  <div className="calendar-panel" id="calendar-panel">
+                    <div className="calendar-month-heading">
+                      <button
+                        className="calendar-nav-button"
+                        type="button"
+                        aria-label="Previous month"
+                        onClick={() => changeViewedMonth(-1)}
+                      >
+                        ‹
+                      </button>
+                      <strong>{viewedMonthLabel}</strong>
+                      <button
+                        className="calendar-nav-button"
+                        type="button"
+                        aria-label="Next month"
+                        onClick={() => changeViewedMonth(1)}
+                      >
+                        ›
+                      </button>
+                    </div>
+                    <div className="calendar-weekdays" aria-hidden="true">
+                      {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => (
+                        <span key={day}>{day}</span>
+                      ))}
+                    </div>
+                    <div className="calendar-grid" role="grid" aria-label={viewedMonthLabel}>
+                      {calendarDates.map((date) => {
+                        const dateKey = getDateKey(date)
+                        const dateApplications = applications.filter(
+                          (application) => application.deadline === dateKey,
+                        )
+                        const isSelected = dateKey === selectedDate
+                        const isToday = dateKey === todayKey
+                        const isCurrentMonth = date.getMonth() === viewedMonth.getMonth()
+                        const dayClassNames = [
+                          'calendar-day',
+                          isSelected && 'is-selected',
+                          isToday && 'is-today',
+                          !isCurrentMonth && 'is-outside-month',
+                        ].filter(Boolean).join(' ')
+
+                        return (
+                          <button
+                            className={dayClassNames}
+                            type="button"
+                            key={dateKey}
+                            role="gridcell"
+                            aria-label={`${new Intl.DateTimeFormat('en-US', {
+                              month: 'long',
+                              day: 'numeric',
+                              year: 'numeric',
+                            }).format(date)}${dateApplications.length ? `, ${dateApplications.length} application deadline${dateApplications.length === 1 ? '' : 's'}` : ''}`}
+                            aria-current={isToday ? 'date' : undefined}
+                            aria-pressed={isSelected}
+                            onClick={() => {
+                              setSelectedDate(dateKey)
+                              if (!isCurrentMonth) {
+                                setViewedMonth(new Date(date.getFullYear(), date.getMonth(), 1))
+                              }
+                            }}
+                          >
+                            <span>{date.getDate()}</span>
+                            {dateApplications.length > 0 && (
+                              <span className="calendar-indicators" aria-hidden="true">
+                                {dateApplications.map((application) => (
+                                  <span
+                                    className="calendar-indicator"
+                                    key={application.id}
+                                    style={{ backgroundColor: application.color }}
+                                  />
+                                ))}
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div className="selected-date-deadlines">
+                      <p>{selectedDateLabel}</p>
+                      {selectedDateApplications.length > 0 ? (
+                        selectedDateApplications.map((application) => (
+                          <button
+                            className="calendar-deadline"
+                            type="button"
+                            key={application.id}
+                            onClick={() => openApplicationDetails(application)}
+                          >
+                            <span
+                              className="calendar-deadline-marker"
+                              style={{ backgroundColor: application.color }}
+                              aria-hidden="true"
+                            />
+                            <span>
+                              <strong>{application.role}</strong>
+                              <span>{application.company}</span>
+                            </span>
+                          </button>
+                        ))
+                      ) : (
+                        <span className="calendar-empty-date">No deadlines on this date.</span>
+                      )}
+                    </div>
+                  </div>
+                )}
                 <div className="deadline-list">
                   {upcomingDeadlines.length > 0 ? (
                     upcomingDeadlines.map((application) => (
-                      <article className="deadline-item" key={application.id}>
-                        <span className="deadline-marker marker-blue" />
+                      <button
+                        className="deadline-item"
+                        type="button"
+                        key={application.id}
+                        onClick={() => openApplicationDetails(application)}
+                      >
+                        <span
+                          className="deadline-marker"
+                          style={{ backgroundColor: application.color }}
+                        />
                         <div>
                           <strong>{application.role}</strong>
                           <span>{application.company} · Application due</span>
@@ -465,13 +995,22 @@ function App() {
                         <time dateTime={application.deadline}>
                           {formatDeadline(application.deadline)}
                         </time>
-                      </article>
+                      </button>
                     ))
                   ) : (
                     <p className="empty-deadlines">No upcoming deadlines.</p>
                   )}
                 </div>
-                <a className="calendar-link" href="#applications">See applications <span aria-hidden="true">→</span></a>
+                <a
+                  className="calendar-link"
+                  href="#my-applications"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    navigateToPage('applications')
+                  }}
+                >
+                  See applications <span aria-hidden="true">→</span>
+                </a>
               </section>
 
               <section className="encouragement-card">
@@ -485,6 +1024,15 @@ function App() {
             </aside>
           </div>
         </div>
+        ) : (
+          <ApplicationsPage
+            applications={applications}
+            onAddApplication={openForm}
+            onOpenApplication={openApplicationDetails}
+            onUpdateStatus={updateApplicationStatus}
+            onDeleteApplication={deleteApplication}
+          />
+        )}
       </main>
 
       {isFormOpen && (
@@ -625,6 +1173,195 @@ function App() {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {selectedApplication && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeApplicationDetails()
+          }}
+        >
+          <section
+            ref={detailsDialogRef}
+            className="application-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="application-details-title"
+          >
+            <div className="dialog-heading">
+              <div>
+                <p className="dialog-eyebrow">
+                  {isEditingApplication ? 'UPDATE OPPORTUNITY' : 'APPLICATION DETAILS'}
+                </p>
+                <h2 id="application-details-title">
+                  {isEditingApplication ? 'Edit application' : selectedApplication.role}
+                </h2>
+                <p>{isEditingApplication ? 'Update your application details and color.' : selectedApplication.company}</p>
+              </div>
+              <button
+                className="dialog-close"
+                type="button"
+                aria-label="Close application details"
+                onClick={closeApplicationDetails}
+              >
+                ×
+              </button>
+            </div>
+
+            {isEditingApplication && editValues ? (
+              <form className="application-form" noValidate onSubmit={handleEditSubmit}>
+                <div className="form-grid">
+                  <div className="form-field">
+                    <label htmlFor="edit-job-title">Job title</label>
+                    <input
+                      id="edit-job-title"
+                      name="role"
+                      type="text"
+                      value={editValues.role}
+                      onChange={handleEditFieldChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="edit-company-name">Company name</label>
+                    <input
+                      id="edit-company-name"
+                      name="company"
+                      type="text"
+                      value={editValues.company}
+                      onChange={handleEditFieldChange}
+                      required
+                    />
+                  </div>
+                  <div className="form-field form-field-wide">
+                    <label htmlFor="edit-posting-url">Job posting URL</label>
+                    <input
+                      id="edit-posting-url"
+                      name="url"
+                      type="url"
+                      value={editValues.url || ''}
+                      onChange={handleEditFieldChange}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="edit-application-location">Location</label>
+                    <input
+                      id="edit-application-location"
+                      name="location"
+                      type="text"
+                      value={editValues.location || ''}
+                      onChange={handleEditFieldChange}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="edit-application-deadline">Application deadline</label>
+                    <input
+                      id="edit-application-deadline"
+                      name="deadline"
+                      type="date"
+                      value={editValues.deadline || ''}
+                      onChange={handleEditFieldChange}
+                    />
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="edit-application-status">Application status</label>
+                    <select
+                      id="edit-application-status"
+                      name="status"
+                      value={editValues.status}
+                      onChange={handleEditFieldChange}
+                    >
+                      {applicationStatuses.map((status) => (
+                        <option key={status} value={status}>{status}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="form-field">
+                    <label htmlFor="edit-application-color">Application color</label>
+                    <input
+                      className="color-picker"
+                      id="edit-application-color"
+                      name="color"
+                      type="color"
+                      value={editValues.color}
+                      onChange={handleEditFieldChange}
+                    />
+                  </div>
+                </div>
+                {editError && <p className="field-error" role="alert">{editError}</p>}
+                <div className="form-actions">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={() => {
+                      setIsEditingApplication(false)
+                      setEditValues({ ...selectedApplication })
+                      setEditError('')
+                    }}
+                  >
+                    Cancel
+                  </button>
+                  <button className="primary-button" type="submit">Save changes</button>
+                </div>
+              </form>
+            ) : (
+              <div className="application-details">
+                <div className="detail-color">
+                  <span
+                    className="detail-color-swatch"
+                    style={{ backgroundColor: selectedApplication.color }}
+                    aria-hidden="true"
+                  />
+                  <span>Application color</span>
+                </div>
+                <dl className="detail-list">
+                  <div>
+                    <dt>Company</dt>
+                    <dd>{selectedApplication.company}</dd>
+                  </div>
+                  <div>
+                    <dt>Location</dt>
+                    <dd>{selectedApplication.location || 'Not specified'}</dd>
+                  </div>
+                  <div>
+                    <dt>Status</dt>
+                    <dd>{selectedApplication.status}</dd>
+                  </div>
+                  <div>
+                    <dt>Deadline</dt>
+                    <dd>{selectedApplication.deadline ? formatDeadline(selectedApplication.deadline) : 'No deadline'}</dd>
+                  </div>
+                  {selectedApplication.url && (
+                    <div className="detail-list-wide">
+                      <dt>Job posting</dt>
+                      <dd><a href={selectedApplication.url} target="_blank" rel="noreferrer">{selectedApplication.url}</a></dd>
+                    </div>
+                  )}
+                </dl>
+                <div className="form-actions">
+                  <button
+                    className="secondary-button"
+                    type="button"
+                    onClick={closeApplicationDetails}
+                  >
+                    Close
+                  </button>
+                  <button
+                    className="primary-button"
+                    type="button"
+                    onClick={() => {
+                      setEditValues({ ...selectedApplication })
+                      setIsEditingApplication(true)
+                    }}
+                  >
+                    Edit application
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}
