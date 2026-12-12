@@ -18,6 +18,8 @@ The goal of AppTrack is to make the job search process easier to manage by keepi
 - Navigate between the dashboard and a searchable, filterable My Applications page.
 - View application status labels and summary counts.
 - View upcoming application deadlines.
+- Receive color-coded deadline notifications and open applications from a notification.
+- Start with an empty tracker; the example application shown in the empty state is not saved or counted.
 - Update application statuses from the dashboard or My Applications page.
 - Edit application information and delete applications with confirmation.
 - Open a compact calendar to navigate months, select dates, and view linked application deadlines.
@@ -112,6 +114,7 @@ Users can:
 - Search applications by job title or company and filter by status.
 - View, edit, or delete an application from My Applications.
 - View application status counts and upcoming deadlines.
+- Check the notification bell for reminders based on saved applications with upcoming deadlines.
 - Open the calendar icon in the "Coming up" panel to browse months and view applications due on a selected date.
 - Select an application from the calendar, dashboard, or reminder list to view or edit its details and color.
 

@@ -201,24 +201,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #fff;
-  border-bottom: 1px solid #e9edf3;
+  background: #17233c;
+  border-bottom: 1px solid #2c3a54;
 }
 
 .breadcrumb {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #909bad;
+  color: #c1cad8;
   font-size: 11px;
 }
 
 .breadcrumb-divider {
-  color: #c4cbd6;
+  color: #74819a;
 }
 
 .breadcrumb strong {
-  color: #35435a;
+  color: #fff;
   font-weight: 650;
 }
 
@@ -229,8 +229,13 @@
 }
 
 .today-label {
-  color: #8490a2;
+  color: #d3dae5;
   font-size: 11px;
+}
+
+.notification-menu {
+  position: relative;
+  z-index: 10;
 }
 
 .icon-button {
@@ -239,10 +244,17 @@
   height: 34px;
   display: grid;
   place-items: center;
-  color: #78859a;
-  background: transparent;
-  border: 1px solid #e9edf3;
+  color: #eef2f8;
+  background: rgb(255 255 255 / 5%);
+  border: 1px solid #52607a;
   border-radius: 9px;
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 12%);
+  border-color: #8390a7;
 }
 
 .icon-button svg {
@@ -262,8 +274,123 @@
   width: 5px;
   height: 5px;
   background: #ef8d45;
-  border: 1px solid #fff;
+  border: 1px solid #17233c;
   border-radius: 50%;
+}
+
+.notification-panel {
+  position: absolute;
+  top: calc(100% + 11px);
+  right: 0;
+  width: min(340px, calc(100vw - 32px));
+  max-height: min(440px, calc(100vh - 100px));
+  padding: 14px;
+  overflow-y: auto;
+  color: #35425a;
+  background: #fff;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+  box-shadow: 0 16px 38px rgb(22 37 65 / 20%);
+}
+
+.notification-panel-heading {
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.notification-panel-heading strong {
+  color: #293750;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.notification-panel-heading > span {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #3569e8;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.notification-list {
+  display: grid;
+}
+
+.notification-item {
+  width: 100%;
+  min-height: 57px;
+  padding: 8px 4px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #eff1f5;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.notification-item:last-child {
+  border-bottom: 0;
+}
+
+.notification-item:hover {
+  background: #f7f8fb;
+}
+
+.notification-marker {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+}
+
+.notification-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.notification-copy strong,
+.notification-copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.notification-copy strong {
+  color: #45526a;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.notification-copy > span {
+  color: #99a3b2;
+  font-size: 9px;
+}
+
+.notification-item time {
+  margin-left: auto;
+  color: #758197;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.notifications-empty {
+  margin: 0;
+  padding: 20px 4px 12px;
+  color: #758197;
+  font-size: 10px;
+  text-align: center;
 }
 
 .dashboard-content {
@@ -709,6 +836,45 @@
   color: #8591a3;
   font-size: 11px;
   line-height: 1.6;
+}
+
+.example-application {
+  width: min(100%, 430px);
+  margin-top: 21px;
+  padding: 12px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  background: #fff;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.example-application-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #929cad;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+}
+
+.example-application .position-copy strong {
+  font-size: 10px;
+}
+
+.example-application-status {
+  min-height: 26px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 99px;
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .empty-applications.filtered-empty {

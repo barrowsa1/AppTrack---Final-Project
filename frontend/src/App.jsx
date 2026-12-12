@@ -1,58 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
-const initialApplications = [
-  {
-    id: 'sample-notion',
-    company: 'Notion',
-    initials: 'N',
-    color: '#8b5cf6',
-    role: 'Product Designer',
-    location: 'San Francisco, CA',
-    status: 'Interviewing',
-    deadline: '2026-11-28',
-  },
-  {
-    id: 'sample-stripe',
-    company: 'Stripe',
-    initials: 'S',
-    color: '#5277e8',
-    role: 'Software Engineer',
-    location: 'Remote',
-    status: 'Applied',
-    deadline: '2026-12-02',
-  },
-  {
-    id: 'sample-figma',
-    company: 'Figma',
-    initials: 'F',
-    color: '#e8793f',
-    role: 'UX Design Intern',
-    location: 'New York, NY',
-    status: 'Saved',
-    deadline: '2026-12-05',
-  },
-  {
-    id: 'sample-atlassian',
-    company: 'Atlassian',
-    initials: 'A',
-    color: '#21a0a0',
-    role: 'Associate Product Manager',
-    location: 'Austin, TX',
-    status: 'Incomplete',
-    deadline: '2026-12-08',
-  },
-  {
-    id: 'sample-linear',
-    company: 'Linear',
-    initials: 'L',
-    color: '#4b5563',
-    role: 'Frontend Developer',
-    location: 'Remote',
-    status: 'Applied',
-    deadline: '2026-12-12',
-  },
-]
+const initialApplications = []
+
+const exampleApplication = {
+  company: 'Acme Studio',
+  initials: 'AS',
+  color: '#5277e8',
+  role: 'Product Designer',
+  location: 'Remote',
+  status: 'Interviewing',
+}
 
 const applicationColorPalette = [
   '#5277e8',
@@ -172,6 +130,30 @@ function ApplicationsPage({
             <span aria-hidden="true">+</span>
             Add application
           </button>
+          <article className="example-application" aria-label="Example only, not a saved application">
+            <p className="example-application-label">EXAMPLE ONLY - NOT SAVED</p>
+            <div className="position-cell">
+              <span
+                className="company-logo"
+                style={{ '--application-color': exampleApplication.color }}
+                aria-hidden="true"
+              >
+                {exampleApplication.initials}
+              </span>
+              <span className="position-copy">
+                <strong>{exampleApplication.role}</strong>
+                <span>
+                  {exampleApplication.company}
+                  <span className="location-separator">·</span>
+                  {exampleApplication.location}
+                </span>
+              </span>
+            </div>
+            <span className={`example-application-status ${statusClassNames[exampleApplication.status]}`}>
+              <span className="status-dot" aria-hidden="true" />
+              {exampleApplication.status}
+            </span>
+          </article>
         </section>
       ) : (
         <>
@@ -315,6 +297,7 @@ function App() {
   const [applications, setApplications] = useState(initialApplications)
   const [activePage, setActivePage] = useState('dashboard')
   const [isFormOpen, setIsFormOpen] = useState(false)
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
   const [formValues, setFormValues] = useState({ ...initialFormValues })
   const [formErrors, setFormErrors] = useState({})
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
@@ -342,10 +325,10 @@ function App() {
   const attentionCount = applications.filter((application) =>
     ['Saved', 'Incomplete'].includes(application.status),
   ).length
-  const upcomingDeadlines = applications
-    .filter((application) => application.deadline)
-    .sort((first, second) => first.deadline.localeCompare(second.deadline))
   const todayKey = getDateKey(new Date())
+  const upcomingDeadlines = applications
+    .filter((application) => application.deadline && application.deadline >= todayKey)
+    .sort((first, second) => first.deadline.localeCompare(second.deadline))
   const selectedApplication = applications.find(
     (application) => application.id === selectedApplicationId,
   )
@@ -397,6 +380,7 @@ function App() {
   function navigateToPage(page) {
     setActivePage(page)
     setIsCalendarOpen(false)
+    setIsNotificationsOpen(false)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -669,9 +653,9 @@ function App() {
         </div>
 
         <div className="profile">
-          <span className="avatar">JD</span>
+          <span className="avatar">AT</span>
           <span className="profile-copy">
-            <strong>Jordan Davis</strong>
+            <strong>AppTrack user</strong>
             <span>Job seeker</span>
           </span>
           <span className="profile-menu" aria-hidden="true">···</span>
@@ -693,12 +677,65 @@ function App() {
                 day: 'numeric',
               }).format(new Date())}
             </span>
-            <button className="icon-button notification-button" type="button" aria-label="Notifications">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
-              </svg>
-              <span className="notification-dot" />
-            </button>
+            <div className="notification-menu">
+              <button
+                className="icon-button notification-button"
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={isNotificationsOpen}
+                aria-controls="notification-panel"
+                onClick={() => setIsNotificationsOpen((isOpen) => !isOpen)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" />
+                </svg>
+                {upcomingDeadlines.length > 0 && <span className="notification-dot" />}
+              </button>
+              {isNotificationsOpen && (
+                <section
+                  className="notification-panel"
+                  id="notification-panel"
+                  aria-label="Deadline notifications"
+                >
+                  <div className="notification-panel-heading">
+                    <strong>Notifications</strong>
+                    {upcomingDeadlines.length > 0 && (
+                      <span>{upcomingDeadlines.length}</span>
+                    )}
+                  </div>
+                  {upcomingDeadlines.length > 0 ? (
+                    <div className="notification-list">
+                      {upcomingDeadlines.map((application) => (
+                        <button
+                          className="notification-item"
+                          type="button"
+                          key={application.id}
+                          onClick={() => {
+                            openApplicationDetails(application)
+                            setIsNotificationsOpen(false)
+                          }}
+                        >
+                          <span
+                            className="notification-marker"
+                            style={{ backgroundColor: application.color }}
+                            aria-hidden="true"
+                          />
+                          <span className="notification-copy">
+                            <strong>{application.role}</strong>
+                            <span>{application.company}</span>
+                          </span>
+                          <time dateTime={application.deadline}>
+                            {formatDeadline(application.deadline)}
+                          </time>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="notifications-empty">You&apos;re all caught up!</p>
+                  )}
+                </section>
+              )}
+            </div>
           </div>
         </header>
 
@@ -707,7 +744,7 @@ function App() {
           <section className="welcome-section" aria-labelledby="welcome-title">
             <div>
               <p className="eyebrow">YOUR JOB SEARCH, IN ONE PLACE</p>
-              <h1 id="welcome-title">Good morning, Jordan <span aria-hidden="true">✦</span></h1>
+              <h1 id="welcome-title">Your opportunities, organized.</h1>
               <p className="welcome-copy">A little progress every day gets you closer to the right opportunity.</p>
             </div>
             <button
