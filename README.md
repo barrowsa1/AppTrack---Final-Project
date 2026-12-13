@@ -145,18 +145,12 @@ Application information is currently stored in the application's state and will 
 
 ## AI Integration
 
-ChatGPT and Microsoft Copilot are being used throughout development to help with application planning, code suggestions, troubleshooting, and understanding unfamiliar code.
+ChatGPT and Microsoft Copilot were used throughout development to help with application planning, code suggestions, troubleshooting, and understanding unfamiliar code.
 
-ChatGPT has helped with reviewing implementation decisions, explaining code, and identifying improvements. Microsoft Copilot has assisted with code development and suggestions.
+ChatGPT and Copilot helped with reviewing implementation decisions, explaining code, and identifying improvements.
 
-AI-generated code and suggestions are reviewed and tested before being included in the project.
-
-
+AI-generated code and suggestions were reviewed and tested before being included in the project.
 
 ## Project Status
 
-AppTrack is currently being developed as part of the Modern Tech final project. The project includes a working React/Vite frontend with a dashboard and application management features. The My Applications page supports searching, filtering, editing, and deleting applications. A calendar displays color-coded application deadlines, and deadline notifications help users keep track of upcoming dates.
-
-The frontend is containerized with Docker and Nginx. GitHub Actions runs the frontend tests, ESLint, and production build, then deploys successful changes to Google Cloud Run.
-
-Application information is currently stored in the application's state and will reset when the page is refreshed. Backend functionality, database integration, and persistent storage have not been implemented. Additional planned work will continue toward the final Unit 14 submission.
+Completed for the Modern Tech final project. The application is deployed on Google Cloud Run.
