@@ -40,13 +40,13 @@ The goal of AppTrack is to make the job search process easier to manage by keepi
 - Styling: CSS
 - Containerization: Docker
 - Web Server: Nginx
+- CI/CD: GitHub Actions
+- Cloud Deployment: Google Cloud Platform (GCP) using Cloud Run
 
 ### Planned Technologies
 - Backend: Node.js and Express
 - Database: SQLite
 - Container Orchestration: Docker Compose
-- CI/CD: GitHub Actions
-- Cloud Deployment: Google Cloud Platform (GCP)
 
 
 ## Getting Started
@@ -131,14 +131,23 @@ Application information is currently stored in the application's state and will 
 ### Add Application Form
 ![Add Application Form](screenshots/apptrack-add-application.png)
 
-More screenshots of the AppTrack dashboard and application features will be added here as development continues.
+### Updated AppTrack Dashboard
+![Updated dashboard with application totals and an upcoming deadline](screenshots/AppTrack%20Dashboard%20Update.png)
 
+### AppTrack Calendar and Application Deadlines.
+![AppTrack Calendar and Application Deadlines](screenshots/AppTrack%20calendar%20feature.png)
+
+### Deadline Notification Panel
+![Notifications panel showing upcoming application deadlines](screenshots/AppTrack%20bell%20notifcations.png)
+
+### My Applications Page
+![Searchable application list with statuses and color identifiers](screenshots/Application%20for%20appTrack%20with%20examples.png)
 
 ## AI Integration
 
-ChatGPT and GitHub Copilot are being used throughout development to help with application planning, code suggestions, troubleshooting, and understanding unfamiliar code.
+ChatGPT and Microsoft Copilot are being used throughout development to help with application planning, code suggestions, troubleshooting, and understanding unfamiliar code.
 
-ChatGPT has helped with reviewing implementation decisions, explaining code, and identifying improvements. GitHub Copilot has assisted with code development and suggestions.
+ChatGPT has helped with reviewing implementation decisions, explaining code, and identifying improvements. Microsoft Copilot has assisted with code development and suggestions.
 
 AI-generated code and suggestions are reviewed and tested before being included in the project.
 
@@ -146,8 +155,8 @@ AI-generated code and suggestions are reviewed and tested before being included 
 
 ## Project Status
 
-AppTrack is currently being developed as part of the Modern Tech final project.
+AppTrack is currently being developed as part of the Modern Tech final project. The project includes a working React/Vite frontend with a dashboard and application management features. The My Applications page supports searching, filtering, editing, and deleting applications. A calendar displays color-coded application deadlines, and deadline notifications help users keep track of upcoming dates.
 
-The Unit 12 MVP includes a working dashboard, the ability to add job and internship applications, view application details, and update application statuses. The frontend has also been containerized with Docker and successfully tested locally.
+The frontend is containerized with Docker and Nginx. GitHub Actions runs the frontend tests, ESLint, and production build, then deploys successful changes to Google Cloud Run.
 
-Additional features, backend functionality, database integration, and cloud deployment will be developed as the project continues toward the final Unit 14 submission.
+Application information is currently stored in the application's state and will reset when the page is refreshed. Backend functionality, database integration, and persistent storage have not been implemented. Additional planned work will continue toward the final Unit 14 submission.
