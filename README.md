@@ -81,16 +81,17 @@ The goal of AppTrack is to make the job search process easier to manage by keepi
 
 ### Running with Docker
 
-1. Navigate to the frontend folder.
-2. Build the Docker image:
+Run these commands from the repository root. The root-level Dockerfile builds the frontend and serves it with the existing Nginx configuration.
+
+1. Build the Docker image:
    ```bash
    docker build -t apptrack-frontend .
    ```
-3. Run the container:
+2. Run the container:
    ```bash
    docker run --name apptrack-frontend-container -d -p 8080:8080 apptrack-frontend
    ```
-4. Open `http://localhost:8080` in your browser.
+3. Open `http://localhost:8080` in your browser.
 
 To stop and remove the container:
 
